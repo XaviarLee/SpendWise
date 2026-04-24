@@ -37,7 +37,7 @@ function App() {
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'chat': return <Chat conversations={conversations} />
+      case 'chat': return <Chat conversations={conversations} setConversations={setConversations} />
       case 'wishlist': return <Wishlist />
       case 'assets': return <Assets />
       case 'settings': return <Settings />

@@ -28,13 +28,13 @@
   Acceptance: 底部显示 4 个 tab 图标和文字，点击切换内容区，当前 tab 高亮。页面不刷新。
   Verify: Run dev server，点击每个 tab 确认内容区切换正常，当前 tab 有高亮效果。
 
-- [ ] **4. Onboarding 全屏引导**
+- [x] **4. Onboarding 全屏引导**
   Spec ref: `spec.md > Onboarding 全屏引导`
   What to build: 实现 Onboarding 组件和 MessageBubble 组件（共用组件）。Onboarding 为全屏对话界面，隐藏底部导航。检测 `userProfile.onboardingComplete`——false 显示 Onboarding，true 进入聊天 tab。Onboarding 完成后设置 `onboardingComplete = true`，对话历史保留到 conversations 中延续到聊天。纯对话驱动，无表单。
   Acceptance: 首次打开显示全屏 Onboarding 界面，有消息气泡和输入框。底部导航不可见。完成 onboarding 后导航出现，默认停在聊天 tab，之前的对话历史在聊天中可见。刷新页面后不再显示 Onboarding。
   Verify: 清除 localStorage，刷新页面确认进入 Onboarding 全屏。输入几条消息后模拟完成 onboarding，确认导航出现、聊天 tab 可见、对话历史保留。再次刷新确认不再进入 Onboarding。
 
-- [ ] **5. 聊天界面（纯 UI）**
+- [x] **5. 聊天界面（纯 UI）**
   Spec ref: `spec.md > 聊天界面`
   What to build: 实现 Chat 组件——全屏对话视图，复用 MessageBubble 组件。底部固定输入框 + 发送按钮。消息气泡区分左右（用户右对齐，AI 左对齐）。发送时显示加载 spinner。暂时用硬编码的假回复模拟 AI。对话历史持久化到 localStorage。
   Acceptance: 用户输入消息后显示在右侧气泡，假回复显示在左侧气泡。有加载 spinner。刷新页面后对话历史保留。
