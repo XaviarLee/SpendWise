@@ -95,6 +95,14 @@
 - 学习者验证：页面正常加载，标题显示，无控制台报错
 - 理解检查：答对——Tailwind 通过 vite.config.js 插件集成
 
+### Step 2: localStorage 工具层
+
+- 实现了 `useLocalStorage.js` Hook，支持任意 key 的读写，JSON 序列化/反序列化，错误兜底
+- 在 App.jsx 中添加了临时测试 UI（四个 key 的写入/清除按钮）
+- 学习者验证：发现 assets key 初始写入时没出现（agent 漏写了 setAssets 调用），修复后确认正常
+- 理解检查：选了"多个组件不同 key 会串数据"，实际正确答案是"永远不会出 bug，key 不会变"——解释了每个 Hook 实例有独立闭包，且 key 是字符串字面量不会变
+- 学习者在验证时主动发现 bug，观察力不错
+
 ### 清单概况
 
 - 共 11 个步骤，每步 15-25 分钟

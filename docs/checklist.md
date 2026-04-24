@@ -16,7 +16,7 @@
   Acceptance: `npm run dev` 启动无报错，localhost:5173 显示空白页面，Tailwind class 生效。
   Verify: Run `npm run dev`，打开浏览器确认页面加载正常，无控制台报错。
 
-- [ ] **2. localStorage 工具层**
+- [x] **2. localStorage 工具层**
   Spec ref: `spec.md > 数据模型` & `spec.md > Runtime & Deployment`
   What to build: 实现 `useLocalStorage.js` Hook，支持对 conversations、wishlist、assets、userProfile 四个 key 的读写。封装 localStorage 操作（getItem、setItem、removeItem），处理 JSON 序列化/反序列化。初始化默认数据结构（空数组和空对象）。
   Acceptance: 在浏览器控制台能通过 Hook 正确读写 localStorage 的四个数据键，刷新页面后数据不丢失。
