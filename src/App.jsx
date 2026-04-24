@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import useLocalStorage from './hooks/useLocalStorage'
 import Navigation from './components/Navigation'
+import Onboarding from './components/Onboarding'
 import Chat from './components/Chat'
 import Wishlist from './components/Wishlist'
 import Assets from './components/Assets'
@@ -18,9 +19,25 @@ function App() {
     existingGear: [],
   })
 
+  const completeOnboarding = useCallback(() => {
+    setUserProfile((prev) => ({ ...prev, onboardingComplete: true }))
+    setActiveTab('chat')
+  }, [setUserProfile])
+
+  // Show onboarding fullscreen if not completed
+  if (!userProfile.onboardingComplete) {
+    return (
+      <Onboarding
+        conversations={conversations}
+        setConversations={setConversations}
+        completeOnboarding={completeOnboarding}
+      />
+    )
+  }
+
   const renderContent = () => {
     switch (activeTab) {
-      case 'chat': return <Chat />
+      case 'chat': return <Chat conversations={conversations} />
       case 'wishlist': return <Wishlist />
       case 'assets': return <Assets />
       case 'settings': return <Settings />
