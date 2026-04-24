@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import MessageBubble from './MessageBubble'
+import ApiConfigModal from './ApiConfigModal'
+import { callAI } from '../lib/api'
+import { buildSystemPrompt } from '../lib/systemPrompt'
 
 const ONBOARDING_COMPLETE_KEYWORDS = ['开始吧', '好了', '就这样', '够了', '差不多了']
 
@@ -11,12 +14,13 @@ const AI_INTRO_MESSAGE = {
   timestamp: Date.now(),
 }
 
-export default function Onboarding({ conversations, setConversations, completeOnboarding }) {
+export default function Onboarding({ conversations, setConversations, completeOnboarding, wishlist, assets, userProfile, apiConfig, setApiConfig }) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [showConfig, setShowConfig] = useState(false)
+  const [error, setError] = useState(null)
   const messagesEndRef = useRef(null)
 
-  // Initialize with intro message if no conversation history
   const messages = conversations.length === 0 ? [AI_INTRO_MESSAGE] : conversations
 
   useEffect(() => {
@@ -27,17 +31,7 @@ export default function Onboarding({ conversations, setConversations, completeOn
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
-
-  function generateFakeReply(userMsg) {
-    if (messages.length <= 2) {
-      return '听起来不错！那有没有什么已经在考虑想买的东西？或者有什么已有的装备？'
-    }
-    if (messages.length <= 4) {
-      return '好的，我大致了解你的情况了。还有什么想补充的吗？如果没有的话，说"开始吧"我们就可以正式开始了。'
-    }
-    return '好的，我记住了！我们开始吧。有任何想买的东西随时告诉我 💪'
-  }
+  }, [messages, isLoading])
 
   function checkOnboardingComplete(text) {
     return ONBOARDING_COMPLETE_KEYWORDS.some((kw) => text.includes(kw))
@@ -47,6 +41,11 @@ export default function Onboarding({ conversations, setConversations, completeOn
     const trimmed = input.trim()
     if (!trimmed || isLoading) return
 
+    if (!apiConfig?.url || !apiConfig?.key) {
+      setShowConfig(true)
+      return
+    }
+
     const userMessage = {
       id: crypto.randomUUID(),
       role: 'user',
@@ -54,30 +53,44 @@ export default function Onboarding({ conversations, setConversations, completeOn
       timestamp: Date.now(),
     }
 
-    const newMessages = [...messages, userMessage]
-    setConversations(newMessages)
+    const newHistory = [...messages, userMessage]
+    setConversations(newHistory)
     setInput('')
     setIsLoading(true)
+    setError(null)
 
-    // Simulate AI response delay
-    await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 700))
+    try {
+      const systemPrompt = buildSystemPrompt({ wishlist, assets, userProfile, context: 'onboarding' })
+      const apiMessages = [
+        { role: 'system', content: systemPrompt },
+        ...newHistory.map((msg) => ({ role: msg.role, content: msg.content })),
+      ]
 
-    const replyContent = generateFakeReply(trimmed)
-    const aiMessage = {
-      id: crypto.randomUUID(),
-      role: 'assistant',
-      content: replyContent,
-      timestamp: Date.now(),
-    }
+      const replyContent = await callAI({
+        messages: apiMessages,
+        apiUrl: apiConfig.url,
+        apiKey: apiConfig.key,
+        model: apiConfig.model,
+      })
 
-    const withReply = [...newMessages, aiMessage]
-    setConversations(withReply)
-    setIsLoading(false)
+      const aiMessage = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: replyContent,
+        timestamp: Date.now(),
+      }
 
-    if (checkOnboardingComplete(trimmed)) {
-      // Small delay so user sees the completion message
-      await new Promise((resolve) => setTimeout(resolve, 500))
-      completeOnboarding()
+      const withReply = [...newHistory, aiMessage]
+      setConversations(withReply)
+      setIsLoading(false)
+
+      if (checkOnboardingComplete(trimmed)) {
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        completeOnboarding()
+      }
+    } catch {
+      setIsLoading(false)
+      setError('网络有点问题，稍等再试')
     }
   }
 
@@ -115,6 +128,11 @@ export default function Onboarding({ conversations, setConversations, completeOn
             </div>
           </div>
         )}
+        {error && (
+          <div className="text-center my-2">
+            <p className="text-sm text-red-500">{error}</p>
+          </div>
+        )}
         <div ref={messagesEndRef} />
       </div>
 
@@ -139,6 +157,14 @@ export default function Onboarding({ conversations, setConversations, completeOn
           </button>
         </div>
       </div>
+
+      {showConfig && (
+        <ApiConfigModal
+          apiConfig={apiConfig}
+          setApiConfig={setApiConfig}
+          onClose={() => setShowConfig(false)}
+        />
+      )}
     </div>
   )
 }

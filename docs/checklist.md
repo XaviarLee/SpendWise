@@ -40,7 +40,7 @@
   Acceptance: 用户输入消息后显示在右侧气泡，假回复显示在左侧气泡。有加载 spinner。刷新页面后对话历史保留。
   Verify: Run dev server，进入聊天 tab，发送几条消息，确认气泡方向正确、spinner 出现、刷新后历史不丢失。
 
-- [ ] **6. AI API 调用 + 基本对话**
+- [x] **6. AI API 调用 + 基本对话**
   Spec ref: `spec.md > AI API` & `spec.md > 系统提示词`
   What to build: 实现 `api.js`（封装 AI API 调用，支持用户配置的 URL 和 Key，OpenAI Chat Completions 格式）。实现 `systemPrompt.js`（初始版系统提示词）。在设置页之前先做一个简单的 API 配置入口（输入 URL + Key，保存到 localStorage）。替换聊天界面的假回复为真实 AI 调用。每次 API 调用把完整的心愿单和资产列表注入 system prompt。API 失败显示"网络有点问题，稍等再试"。
   Acceptance: 配置 Minimax API URL + Key 后，聊天界面能和 AI 进行真实多轮对话。AI 回复显示在左侧气泡。API 失败有错误提示。

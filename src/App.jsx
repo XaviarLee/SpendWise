@@ -18,18 +18,28 @@ function App() {
     interests: [],
     existingGear: [],
   })
+  const [apiConfig, setApiConfig] = useLocalStorage('apiConfig', null)
 
   const completeOnboarding = useCallback(() => {
     setUserProfile((prev) => ({ ...prev, onboardingComplete: true }))
     setActiveTab('chat')
   }, [setUserProfile])
 
+  const sharedProps = {
+    conversations,
+    setConversations,
+    wishlist,
+    assets,
+    userProfile,
+    apiConfig,
+    setApiConfig,
+  }
+
   // Show onboarding fullscreen if not completed
   if (!userProfile.onboardingComplete) {
     return (
       <Onboarding
-        conversations={conversations}
-        setConversations={setConversations}
+        {...sharedProps}
         completeOnboarding={completeOnboarding}
       />
     )
@@ -37,11 +47,11 @@ function App() {
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'chat': return <Chat conversations={conversations} setConversations={setConversations} />
+      case 'chat': return <Chat {...sharedProps} />
       case 'wishlist': return <Wishlist />
       case 'assets': return <Assets />
-      case 'settings': return <Settings />
-      default: return <Chat />
+      case 'settings': return <Settings apiConfig={apiConfig} setApiConfig={setApiConfig} />
+      default: return <Chat {...sharedProps} />
     }
   }
 

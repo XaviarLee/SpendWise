@@ -103,9 +103,38 @@
 - 理解检查：选了"多个组件不同 key 会串数据"，实际正确答案是"永远不会出 bug，key 不会变"——解释了每个 Hook 实例有独立闭包，且 key 是字符串字面量不会变
 - 学习者在验证时主动发现 bug，观察力不错
 
+### Step 5: 聊天界面（纯 UI）
+
+- 重写 Chat.jsx：加入固定输入栏、发送按钮、加载动画（三点跳动）、假回复循环
+- 更新 App.jsx：把 setConversations 传给 Chat 组件
+- 设计要点：calc(100vh - 4rem) 适配导航栏高度、useRef 存回复索引避免无意义渲染、空状态引导文案
+- 学习者验证：确认气泡方向正确、spinner 显示、刷新后历史保留、自动滚动正常
+- 理解检查：答对——useRef 不触发 re-render
+
 ### 清单概况
 
 - 共 11 个步骤，每步 15-25 分钟
 - 关键风险点：第 6 步（AI API 接入）、第 7 步（指令解析）
 - 提交核心截图：AI 对话分析过程、心愿单卡片、省钱汇报
 - Tagline："你的爱好消费助手，帮你规避消费陷阱，协助维持健康持久的个人爱好"
+
+### Step 3: App 外壳 + 底部导航
+
+- 创建了 Navigation 组件（4 个 tab：聊天/心愿单/资产/设置，emoji 图标 + 文字）
+- 创建了 Chat、Wishlist、Assets、Settings 四个占位页面
+- 重写 App.jsx：useState('chat') 管理 activeTab，switch 驱动内容区切换，移除了 step 2 的测试 UI
+- 设计要点：max-w-md 限制手机宽度居中、pb-16 避免内容被固定导航遮挡
+- Node 版本需要 20+（nvm use 20），之前默认是 18
+- 学习者验证：确认四个 tab 切换正常、高亮正确、无页面刷新
+- 理解检查：答对——activeTab 状态变化驱动内容区更新
+
+### Step 4: Onboarding 全屏引导
+
+- 创建了 MessageBubble 共用组件（用户右对齐蓝色、AI 左对齐白色，带时间戳）
+- 创建了 Onboarding 全屏组件：fixed inset-0 覆盖整个页面，隐藏底部导航
+- 设计了假回复逻辑（根据对话轮次返回不同的引导消息）和完成触发词（"开始吧"、"好了"等）
+- 更新 App.jsx：通过 userProfile.onboardingComplete 条件渲染 Onboarding vs 正常 tab 界面
+- 更新 Chat.jsx：从占位页面改为渲染 conversations 历史（复用 MessageBubble），解决了 onboarding 对话历史延续到聊天 tab 的问题
+- 学习者验证：基本正确，发现 onboarding 完成后对话历史没有在聊天 tab 显示——agent 补充了 Chat 组件的 conversations 渲染后解决
+- 理解检查：答对——localStorage 里 userProfile.onboardingComplete 变为 true 后不再显示 Onboarding
+- 学习者主动发现"对话历史没有延续"的问题，观察力继续在线

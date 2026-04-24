@@ -1,5 +1,10 @@
+function stripThinking(text) {
+  return text.replace(/<think[^>]*>[\s\S]*?<\/think>/g, '').trim()
+}
+
 export default function MessageBubble({ role, content, timestamp }) {
   const isUser = role === 'user'
+  const displayContent = isUser ? content : stripThinking(content)
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3`}>
@@ -10,7 +15,7 @@ export default function MessageBubble({ role, content, timestamp }) {
             : 'bg-white text-gray-800 border border-gray-200 rounded-bl-sm'
         }`}
       >
-        <p className="text-sm leading-relaxed whitespace-pre-wrap">{content}</p>
+        <p className="text-sm leading-relaxed whitespace-pre-wrap">{displayContent}</p>
         {timestamp && (
           <p
             className={`text-[10px] mt-1 ${

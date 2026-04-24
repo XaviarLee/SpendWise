@@ -1,21 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import MessageBubble from './MessageBubble'
+import ApiConfigModal from './ApiConfigModal'
+import { callAI } from '../lib/api'
+import { buildSystemPrompt } from '../lib/systemPrompt'
 
-const FAKE_REPLIES = [
-  '好的，说说你想买什么？我帮你分析一下值不值得入手 😊',
-  '听起来不错！你的预算大概多少？主要想用它做什么？',
-  '这个价格区间的选择还挺多的，你更看重哪方面——性能、便携性还是性价比？',
-  '我帮你对比了一下，这个价位有几个不错的选择。你能告诉我你之前用过类似的产品吗？',
-  '明白了，根据你的需求，我觉得可以先考虑清楚再决定。还有什么想了解的吗？',
-  '嗯，这个产品确实有它的亮点。不过你现有的装备里有没有功能重叠的？避免重复购买。',
-  '好的建议值得等待！你不用急着做决定，想清楚了再来找我聊 💡',
-]
-
-export default function Chat({ conversations, setConversations }) {
+export default function Chat({ conversations, setConversations, wishlist, assets, userProfile, apiConfig, setApiConfig }) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [showConfig, setShowConfig] = useState(false)
+  const [error, setError] = useState(null)
   const messagesEndRef = useRef(null)
-  const replyIndexRef = useRef(0)
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -25,6 +19,11 @@ export default function Chat({ conversations, setConversations }) {
     const trimmed = input.trim()
     if (!trimmed || isLoading) return
 
+    if (!apiConfig?.url || !apiConfig?.key) {
+      setShowConfig(true)
+      return
+    }
+
     const userMessage = {
       id: crypto.randomUUID(),
       role: 'user',
@@ -32,25 +31,39 @@ export default function Chat({ conversations, setConversations }) {
       timestamp: Date.now(),
     }
 
-    setConversations((prev) => [...prev, userMessage])
+    const newHistory = [...conversations, userMessage]
+    setConversations(newHistory)
     setInput('')
     setIsLoading(true)
+    setError(null)
 
-    // Simulate AI response delay
-    await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 700))
+    try {
+      const systemPrompt = buildSystemPrompt({ wishlist, assets, userProfile })
+      const apiMessages = [
+        { role: 'system', content: systemPrompt },
+        ...newHistory.map((msg) => ({ role: msg.role, content: msg.content })),
+      ]
 
-    const replyContent = FAKE_REPLIES[replyIndexRef.current % FAKE_REPLIES.length]
-    replyIndexRef.current += 1
+      const replyContent = await callAI({
+        messages: apiMessages,
+        apiUrl: apiConfig.url,
+        apiKey: apiConfig.key,
+        model: apiConfig.model,
+      })
 
-    const aiMessage = {
-      id: crypto.randomUUID(),
-      role: 'assistant',
-      content: replyContent,
-      timestamp: Date.now(),
+      const aiMessage = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: replyContent,
+        timestamp: Date.now(),
+      }
+
+      setConversations([...newHistory, aiMessage])
+    } catch {
+      setError('网络有点问题，稍等再试')
+    } finally {
+      setIsLoading(false)
     }
-
-    setConversations((prev) => [...prev, aiMessage])
-    setIsLoading(false)
   }
 
   function handleKeyDown(e) {
@@ -84,6 +97,11 @@ export default function Chat({ conversations, setConversations }) {
             </div>
           </div>
         )}
+        {error && (
+          <div className="text-center my-2">
+            <p className="text-sm text-red-500">{error}</p>
+          </div>
+        )}
         <div ref={messagesEndRef} />
       </div>
 
@@ -108,6 +126,14 @@ export default function Chat({ conversations, setConversations }) {
           </button>
         </div>
       </div>
+
+      {showConfig && (
+        <ApiConfigModal
+          apiConfig={apiConfig}
+          setApiConfig={setApiConfig}
+          onClose={() => setShowConfig(false)}
+        />
+      )}
     </div>
   )
 }
