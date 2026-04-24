@@ -138,3 +138,15 @@
 - 学习者验证：基本正确，发现 onboarding 完成后对话历史没有在聊天 tab 显示——agent 补充了 Chat 组件的 conversations 渲染后解决
 - 理解检查：答对——localStorage 里 userProfile.onboardingComplete 变为 true 后不再显示 Onboarding
 - 学习者主动发现"对话历史没有延续"的问题，观察力继续在线
+
+### Step 6: AI API 调用 + 基本对话
+
+- 创建 `src/lib/api.js`（封装 AI API 调用，OpenAI Chat Completions 格式，自动拼 `/chat/completions` 后缀）
+- 创建 `src/lib/systemPrompt.js`（系统提示词生成，每次注入心愿单、资产列表、用户档案）
+- 创建 `ApiConfigModal`（临时 API 配置弹窗，支持 URL / Key / 模型名，默认 MiniMax）
+- 更新 Chat.jsx 和 Onboarding.jsx（替换假回复为真实 AI 调用，API 失败显示错误提示）
+- 更新 MessageBubble.jsx（过滤 AI 回复中的 `<think ...>` 思考过程标签）
+- 学习者验证：首次发送消息弹出配置弹窗，填入 MiniMax API Key 后 AI 正常回复；发现思考内容被显示，agent 修复后确认隐藏正常
+- 理解检查：答对——系统提示词把心愿单数据作为上下文告诉了 AI
+- 顺带修了 .gitignore 缺少 dist/ 的问题，清理了之前误提交的构建产物
+- 学习者主动发现 think 标签显示问题，对细节敏感度不错
