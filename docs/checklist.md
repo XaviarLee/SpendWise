@@ -22,7 +22,7 @@
   Acceptance: 在浏览器控制台能通过 Hook 正确读写 localStorage 的四个数据键，刷新页面后数据不丢失。
   Verify: 在 App.jsx 中临时调用 Hook 读写测试数据，打开浏览器 DevTools > Application > localStorage 确认数据正确存储。
 
-- [ ] **3. App 外壳 + 底部导航**
+- [x] **3. App 外壳 + 底部导航**
   Spec ref: `spec.md > 底部导航`
   What to build: 实现 Navigation 组件（4 个 tab：聊天、心愿单、资产列表、设置）和 App.jsx 根组件的路由逻辑（状态驱动 tab 切换，不刷新页面）。底部导航固定，内容区随 tab 切换。每个 tab 页面先放占位文字。
   Acceptance: 底部显示 4 个 tab 图标和文字，点击切换内容区，当前 tab 高亮。页面不刷新。
