@@ -51,7 +51,14 @@ export function buildSystemPrompt({ wishlist, assets, userProfile, context = 'ch
 - 每次回复最多一个 JSON 指令
 - 不需要数据操作时只回复文字，不加 JSON
 - product 字段必须精确匹配（用于查找已有记录）
-- 价格用纯数字，不要带货币符号`)
+- 价格用纯数字，不要带货币符号
+
+【重要触发条件】以下场景必须附带 JSON 指令，不是可选的：
+- 你明确推荐了某个产品 → 必须 add_to_wishlist
+- 用户说了"不买了""算了""不要了"且心愿单有该产品 → 必须 remove_from_wishlist
+- 用户确认已购买（"我买了""下单了"） → 必须 add_to_assets
+- 你成功劝阻了用户放弃购买 → 必须 save_saving_event + remove_from_wishlist
+- 用户提到退货/卖掉 → 必须 update_asset_status`)
 
   if (wishlist.length > 0) {
     const items = wishlist
