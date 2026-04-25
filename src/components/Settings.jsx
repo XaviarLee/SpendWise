@@ -118,40 +118,34 @@ ${eventsText}
       {/* 省钱汇报 */}
       <section className="bg-white rounded-xl p-4 border border-gray-100">
         <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">💰 省钱汇报</h2>
-        {savingEvents.length === 0 ? (
-          <div className="text-center py-6">
-            <p className="text-3xl mb-2">🛡️</p>
-            <p className="text-sm text-gray-400">还没有省钱记录</p>
-            <p className="text-xs text-gray-300 mt-1">和 AI 聊聊想买的东西，它会帮你理性消费</p>
-          </div>
-        ) : (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <p className="text-2xl font-bold text-blue-500">
-                  ¥{savingEvents.reduce((s, e) => s + (e.estimatedSaving || 0), 0).toLocaleString()}
-                </p>
-                <p className="text-xs text-gray-400">
-                  累计 {savingEvents.length} 次理性消费
-                </p>
-              </div>
-            </div>
-
-            {report && (
-              <div className="text-sm text-gray-700 bg-gray-50 rounded-lg p-3 mb-3 whitespace-pre-wrap leading-relaxed">
-                {report}
-              </div>
-            )}
-
-            <button
-              onClick={generateReport}
-              disabled={isLoadingReport}
-              className="w-full bg-gray-800 text-white rounded-lg px-4 py-2.5 text-sm font-medium disabled:opacity-40 active:bg-gray-900"
-            >
-              {isLoadingReport ? '正在生成...' : '生成我的省钱汇报'}
-            </button>
+        {savingEvents.length > 0 && (
+          <div className="mb-3">
+            <p className="text-2xl font-bold text-blue-500">
+              ¥{savingEvents.reduce((s, e) => s + (e.estimatedSaving || 0), 0).toLocaleString()}
+            </p>
+            <p className="text-xs text-gray-400">
+              累计 {savingEvents.length} 次理性消费
+            </p>
           </div>
         )}
+
+        {savingEvents.length === 0 && !report && (
+          <p className="text-xs text-gray-300 mb-3">和 AI 聊聊想买的东西，它会帮你理性消费</p>
+        )}
+
+        {report && (
+          <div className="text-sm text-gray-700 bg-gray-50 rounded-lg p-3 mb-3 whitespace-pre-wrap leading-relaxed">
+            {report}
+          </div>
+        )}
+
+        <button
+          onClick={generateReport}
+          disabled={isLoadingReport}
+          className="w-full bg-gray-800 text-white rounded-lg px-4 py-2.5 text-sm font-medium disabled:opacity-40 active:bg-gray-900"
+        >
+          {isLoadingReport ? '正在生成...' : '生成我的省钱汇报'}
+        </button>
       </section>
 
       {/* 关于 */}
