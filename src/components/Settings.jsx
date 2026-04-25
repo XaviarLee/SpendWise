@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { callAI } from '../lib/api'
 
-export default function Settings({ apiConfig, setApiConfig, savingEvents }) {
+function stripThinking(text) {
+  return text.replace(/<think[^>]*>[\s\S]*?<\/think>/g, '').trim()
+}
+
+export default function Settings({ apiConfig, setApiConfig, savingEvents, wishlist, assets, conversations }) {
   const [url, setUrl] = useState(apiConfig?.url || '')
   const [key, setKey] = useState(apiConfig?.key || '')
   const [model, setModel] = useState(apiConfig?.model || '')
@@ -27,25 +31,56 @@ export default function Settings({ apiConfig, setApiConfig, savingEvents }) {
     setReport(null)
 
     try {
-      const eventsText = savingEvents.length > 0
-        ? savingEvents.map((e) => `- ${e.product || '某产品'}：${e.summary}（节省约 ¥${e.estimatedSaving}）`).join('\n')
-        : '暂无记录'
+      const parts = []
 
-      const totalSaved = savingEvents.reduce((sum, e) => sum + (e.estimatedSaving || 0), 0)
+      if (savingEvents.length > 0) {
+        const totalSaved = savingEvents.reduce((sum, e) => sum + (e.estimatedSaving || 0), 0)
+        parts.push(`【明确的省钱记录】共 ${savingEvents.length} 次，总计 ¥${totalSaved}`)
+        parts.push(savingEvents.map((e) => `- ${e.product || '某产品'}：${e.summary}（节省约 ¥${e.estimatedSaving}）`).join('\n'))
+      }
 
-      const prompt = `你是一个爱好消费顾问。请根据以下省钱数据给用户生成一份简短有趣的个性化汇报。
+      const activeWishlist = wishlist.filter((w) => !w.deletedAt)
+      if (activeWishlist.length > 0) {
+        parts.push(`\n【当前心愿单（还在考虑中的产品）】`)
+        parts.push(activeWishlist.map((w) => `- ${w.name}（¥${w.price || '未知'}）`).join('\n'))
+      }
 
-省钱事件记录：
-${eventsText}
+      const removedWishlist = wishlist.filter((w) => w.deletedAt)
+      if (removedWishlist.length > 0) {
+        parts.push(`\n【已从心愿单移除的产品（可能放弃了购买）】`)
+        parts.push(removedWishlist.map((w) => `- ${w.name}（¥${w.price || '未知'}）`).join('\n'))
+      }
 
-总计节省金额：¥${totalSaved}
+      const activeAssets = assets.filter((a) => a.status === 'active')
+      const archivedAssets = assets.filter((a) => a.status !== 'active')
+      if (activeAssets.length > 0) {
+        parts.push(`\n【已购买资产】`)
+        parts.push(activeAssets.map((a) => `- ${a.name}（¥${a.price || '未知'}）${a.reason ? '，理由：' + a.reason : ''}`).join('\n'))
+      }
+      if (archivedAssets.length > 0) {
+        parts.push(`\n【已归档资产（退货/售出）】`)
+        parts.push(archivedAssets.map((a) => `- ${a.name}（${a.status === 'sold' ? '已售出' : '已退货'}）`).join('\n'))
+      }
+
+      const recentChats = conversations.filter((m) => m.role === 'user').slice(-10)
+      if (recentChats.length > 0) {
+        parts.push(`\n【近期用户对话摘要（最近 10 条用户消息）】`)
+        parts.push(recentChats.map((m) => `- ${m.content}`).join('\n'))
+      }
+
+      const dataContext = parts.length > 0 ? parts.join('\n') : '暂无任何消费相关数据。'
+
+      const prompt = `你是一个爱好消费顾问。请根据以下用户的消费数据生成一份简短有趣的个性化汇报。
+
+${dataContext}
 
 要求：
 1. 用亲切鼓励的语气，像朋友聊天一样
-2. 先总结省了多少钱
-3. 每次省钱事件简短回顾（一两句话）
-4. 最后给一个关于消费习惯的小建议
-5. 控制在 150 字以内`
+2. 总结用户的消费概况：考虑过什么、买了什么、放弃了什么
+3. 如果有明确的省钱记录，算出省了多少钱
+4. 如果没有明确的省钱记录，从心愿单变化、资产购买等数据中推断用户的消费习惯
+5. 最后给一个关于消费习惯的小建议
+6. 控制在 200 字以内，不要用列表格式，用自然段落`
 
       const result = await callAI({
         messages: [
@@ -57,7 +92,7 @@ ${eventsText}
         model: apiConfig.model,
       })
 
-      setReport(result)
+      setReport(stripThinking(result))
     } catch {
       setReport('生成汇报失败，请检查网络连接和 API 配置。')
     } finally {
