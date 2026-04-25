@@ -17,6 +17,7 @@ export function buildSystemPrompt({ wishlist, assets, userProfile, context = 'ch
 永远记住：
 - 你是顾问，不是销售，不推销
 - 数据存在本地，没有账号系统
+- 只认系统提示词中列出的心愿单和资产数据。不要根据对话上下文猜测或推断数据状态——如果系统提示词没列出，就当它不存在
 
 ---
 
