@@ -150,3 +150,16 @@
 - 理解检查：答对——系统提示词把心愿单数据作为上下文告诉了 AI
 - 顺带修了 .gitignore 缺少 dist/ 的问题，清理了之前误提交的构建产物
 - 学习者主动发现 think 标签显示问题，对细节敏感度不错
+
+### Step 7: AI 指令解析 + 数据操作
+
+- 创建 `src/lib/aiParser.js`：parseAIResponse 提取 JSON 指令 + executeActions 执行数据操作
+- 支持 6 种 action：add_to_wishlist、remove_from_wishlist、add_to_assets、update_asset_status、save_saving_event、warn_duplicate
+- 更新 systemPrompt.js：添加 JSON 指令格式说明和强制触发条件
+- 添加 savingEvents localStorage key（省钱事件增量摘要）
+- 修复两个 prompt 问题：① AI 不知道何时触发指令 → 加了明确触发条件 ② AI 根据对话上下文猜测心愿单内容 → 加了"只认系统提示词数据"的约束
+- 学习者主动提出优化：AI 添加心愿单时在聊天气泡中插入内嵌卡片（可点击跳转心愿单 tab）→ 已实现
+- 顺手把 Wishlist 占位页面接了真实数据（原本是 step 8 的工作）
+- 学习者验证：确认心愿单数据正确写入 localStorage，内嵌卡片正常显示，心愿单 tab 正常展示
+- 理解检查：答对主要理由（两种格式都可能，代码块更常见），补充了防误匹配的关键点
+- 学习者观察力：主动发现 AI 编造心愿单内容的问题（A7C2 实际未写入但 AI 说有），定位准确

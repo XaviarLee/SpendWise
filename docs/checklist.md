@@ -46,7 +46,7 @@
   Acceptance: 配置 Minimax API URL + Key 后，聊天界面能和 AI 进行真实多轮对话。AI 回复显示在左侧气泡。API 失败有错误提示。
   Verify: 配置 Minimax API key，发送消息确认 AI 正常回复。故意输入错误 key 确认错误提示正常显示。
 
-- [ ] **7. AI 指令解析 + 数据操作**
+- [x] **7. AI 指令解析 + 数据操作**
   Spec ref: `spec.md > AI 指令解析层`
   What to build: 实现 `aiParser.js`——解析 AI 返回的结构化 JSON 指令。支持的 action：add_to_wishlist、remove_from_wishlist、add_to_assets、update_asset_status、warn_duplicate、save_saving_event、reply。解析失败回退为普通文本。更新 systemPrompt.js 指导 AI 正确返回 JSON 指令格式。
   Acceptance: AI 建议买某产品时，产品自动出现在心愿单数据中（可通过 DevTools 确认）。AI 建议不买时，产品从心愿单删除。省钱事件被增量摘要保存。解析失败时 app 不崩溃，当普通文本显示。
