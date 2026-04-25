@@ -5,7 +5,7 @@ import { callAI } from '../lib/api'
 import { buildSystemPrompt } from '../lib/systemPrompt'
 import { parseAIResponse, executeActions } from '../lib/aiParser'
 
-export default function Chat({ conversations, setConversations, wishlist, setWishlist, assets, setAssets, savingEvents, setSavingEvents, userProfile, apiConfig, setApiConfig }) {
+export default function Chat({ conversations, setConversations, wishlist, setWishlist, assets, setAssets, savingEvents, setSavingEvents, userProfile, apiConfig, setApiConfig, onTabChange }) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [showConfig, setShowConfig] = useState(false)
@@ -54,14 +54,20 @@ export default function Chat({ conversations, setConversations, wishlist, setWis
 
       const { displayText, actions } = parseAIResponse(rawReply)
 
+      let wishlistItem = null
       if (actions.length > 0) {
         executeActions(actions, { setWishlist, setAssets, setSavingEvents })
+        const addAction = actions.find((a) => a.action === 'add_to_wishlist')
+        if (addAction) {
+          wishlistItem = { name: addAction.product, price: addAction.price || null }
+        }
       }
 
       const aiMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
         content: displayText,
+        wishlistItem,
         timestamp: Date.now(),
       }
 
@@ -91,7 +97,7 @@ export default function Chat({ conversations, setConversations, wishlist, setWis
           </div>
         )}
         {conversations.map((msg) => (
-          <MessageBubble key={msg.id} role={msg.role} content={msg.content} timestamp={msg.timestamp} />
+          <MessageBubble key={msg.id} role={msg.role} content={msg.content} timestamp={msg.timestamp} wishlistItem={msg.wishlistItem} onJumpToWishlist={() => onTabChange('wishlist')} />
         ))}
         {isLoading && (
           <div className="flex justify-start mb-3">
