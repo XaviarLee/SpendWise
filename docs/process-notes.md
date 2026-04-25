@@ -171,3 +171,12 @@
 - 改动涉及三处：systemPrompt（加 emoji 字段）、aiParser（存 emoji）、Wishlist（用 item.emoji 替代 hash）
 - 理解检查：答对——AI 更灵活，能处理新类型产品。核心洞察是代码映射表永远覆盖不全
 - 学习者验证：确认通过，直接说"继续吧"
+
+### Step 9: 资产列表页面
+
+- 提取 ProductImage 为共享组件（Wishlist 和 Assets 共用）
+- 构建 Assets 组件：卡片网格、手动添加弹窗（底部滑出）、归档切换（sold/returned 标签）、空状态引导
+- 给 add_to_assets 的 AI 指令和 aiParser 加了 emoji 字段，和心愿单体验一致
+- 学习者发现 emoji 不精准（Mac Mini 被AI选了🍎而不是💻）——在 systemPrompt 里加了"根据产品功能和类别选emoji，不按字面"的约束和反例
+- 学习者验证：基本功能正常，emoji 问题修复后确认"问题不大"
+- 理解检查：答对——ProductImage 提取是因为两个组件需要同样的逻辑

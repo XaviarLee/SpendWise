@@ -31,13 +31,14 @@ export function buildSystemPrompt({ wishlist, assets, userProfile, context = 'ch
 可用的 action：
 
 1. add_to_wishlist — 建议购买时加入心愿单
-   { "action": "add_to_wishlist", "product": "产品名", "price": 数字, "emoji": "产品对应的emoji", "image": "图片URL(选填)" }
+   { "action": "add_to_wishlist", "product": "产品名", "price": 数字, "emoji": "产品类型对应的emoji（根据产品功能和类别选，不要按字面意思）", "image": "图片URL(选填)" }
+   例如：Mac Mini → 💻，鱼竿 → 🎣，跑鞋 → 👟，而不是按字面选 🍎
 
 2. remove_from_wishlist — 建议不买或用户说"不买了"时删除
    { "action": "remove_from_wishlist", "product": "产品名" }
 
 3. add_to_assets — 用户确认购买后加入资产列表
-   { "action": "add_to_assets", "product": "产品名", "price": 数字, "reason": "购买理由", "purchasedAt": "YYYY-MM-DD" }
+   { "action": "add_to_assets", "product": "产品名", "price": 数字, "emoji": "产品类型对应的emoji（根据功能和类别选，不按字面）", "reason": "购买理由", "purchasedAt": "YYYY-MM-DD" }
 
 4. update_asset_status — 用户退货/卖掉时更新状态
    { "action": "update_asset_status", "product": "产品名", "status": "sold" 或 "returned" }

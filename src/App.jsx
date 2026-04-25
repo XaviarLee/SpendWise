@@ -54,7 +54,7 @@ function App() {
     switch (activeTab) {
       case 'chat': return <Chat {...sharedProps} onTabChange={setActiveTab} />
       case 'wishlist': return <Wishlist wishlist={wishlist} />
-      case 'assets': return <Assets />
+      case 'assets': return <Assets assets={assets} setAssets={setAssets} />
       case 'settings': return <Settings apiConfig={apiConfig} setApiConfig={setApiConfig} />
       default: return <Chat {...sharedProps} onTabChange={setActiveTab} />
     }

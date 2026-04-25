@@ -72,6 +72,7 @@ export function executeActions(actions, { setWishlist, setAssets, setSavingEvent
             id: crypto.randomUUID(),
             name: action.product,
             price: action.price || null,
+            emoji: action.emoji || '📦',
             image: action.image || null,
             reason: action.reason || '',
             purchasedAt: action.purchasedAt || new Date().toISOString().split('T')[0],
