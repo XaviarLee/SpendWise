@@ -19,6 +19,7 @@ function App() {
     existingGear: [],
   })
   const [apiConfig, setApiConfig] = useLocalStorage('apiConfig', null)
+  const [savingEvents, setSavingEvents] = useLocalStorage('savingEvents', [])
 
   const completeOnboarding = useCallback(() => {
     setUserProfile((prev) => ({ ...prev, onboardingComplete: true }))
@@ -29,7 +30,11 @@ function App() {
     conversations,
     setConversations,
     wishlist,
+    setWishlist,
     assets,
+    setAssets,
+    savingEvents,
+    setSavingEvents,
     userProfile,
     apiConfig,
     setApiConfig,

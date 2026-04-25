@@ -3,8 +3,9 @@ import MessageBubble from './MessageBubble'
 import ApiConfigModal from './ApiConfigModal'
 import { callAI } from '../lib/api'
 import { buildSystemPrompt } from '../lib/systemPrompt'
+import { parseAIResponse, executeActions } from '../lib/aiParser'
 
-export default function Chat({ conversations, setConversations, wishlist, assets, userProfile, apiConfig, setApiConfig }) {
+export default function Chat({ conversations, setConversations, wishlist, setWishlist, assets, setAssets, savingEvents, setSavingEvents, userProfile, apiConfig, setApiConfig }) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [showConfig, setShowConfig] = useState(false)
@@ -44,17 +45,23 @@ export default function Chat({ conversations, setConversations, wishlist, assets
         ...newHistory.map((msg) => ({ role: msg.role, content: msg.content })),
       ]
 
-      const replyContent = await callAI({
+      const rawReply = await callAI({
         messages: apiMessages,
         apiUrl: apiConfig.url,
         apiKey: apiConfig.key,
         model: apiConfig.model,
       })
 
+      const { displayText, actions } = parseAIResponse(rawReply)
+
+      if (actions.length > 0) {
+        executeActions(actions, { setWishlist, setAssets, setSavingEvents })
+      }
+
       const aiMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
-        content: replyContent,
+        content: displayText,
         timestamp: Date.now(),
       }
 

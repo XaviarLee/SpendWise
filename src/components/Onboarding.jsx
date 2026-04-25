@@ -3,6 +3,7 @@ import MessageBubble from './MessageBubble'
 import ApiConfigModal from './ApiConfigModal'
 import { callAI } from '../lib/api'
 import { buildSystemPrompt } from '../lib/systemPrompt'
+import { parseAIResponse } from '../lib/aiParser'
 
 const ONBOARDING_COMPLETE_KEYWORDS = ['开始吧', '好了', '就这样', '够了', '差不多了']
 
@@ -66,17 +67,19 @@ export default function Onboarding({ conversations, setConversations, completeOn
         ...newHistory.map((msg) => ({ role: msg.role, content: msg.content })),
       ]
 
-      const replyContent = await callAI({
+      const rawReply = await callAI({
         messages: apiMessages,
         apiUrl: apiConfig.url,
         apiKey: apiConfig.key,
         model: apiConfig.model,
       })
 
+      const { displayText } = parseAIResponse(rawReply)
+
       const aiMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
-        content: replyContent,
+        content: displayText,
         timestamp: Date.now(),
       }
 
