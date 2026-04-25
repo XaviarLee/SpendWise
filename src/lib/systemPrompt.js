@@ -31,7 +31,7 @@ export function buildSystemPrompt({ wishlist, assets, userProfile, context = 'ch
 可用的 action：
 
 1. add_to_wishlist — 建议购买时加入心愿单
-   { "action": "add_to_wishlist", "product": "产品名", "price": 数字, "image": "图片URL(选填)" }
+   { "action": "add_to_wishlist", "product": "产品名", "price": 数字, "emoji": "产品对应的emoji", "image": "图片URL(选填)" }
 
 2. remove_from_wishlist — 建议不买或用户说"不买了"时删除
    { "action": "remove_from_wishlist", "product": "产品名" }

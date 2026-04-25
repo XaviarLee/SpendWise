@@ -52,7 +52,7 @@
   Acceptance: AI 建议买某产品时，产品自动出现在心愿单数据中（可通过 DevTools 确认）。AI 建议不买时，产品从心愿单删除。省钱事件被增量摘要保存。解析失败时 app 不崩溃，当普通文本显示。
   Verify: 在聊天中让 AI 推荐一个产品，打开 DevTools > localStorage 确认 wishlist 数据更新。再让 AI 建议不买，确认数据变化。
 
-- [ ] **8. 心愿单页面**
+- [x] **8. 心愿单页面**
   Spec ref: `spec.md > 心愿单页面`
   What to build: 实现 Wishlist 组件——卡片网格布局（手机端响应式），每张卡片显示产品名、价格、emoji 占位图（图片 URL 加载失败时显示 emoji）。数据来源：localStorage.wishlist（过滤 deletedAt === null）。空状态显示"购物车空的，和 AI 说想买什么吧"。无手动删除按钮。
   Acceptance: 心愿单 tab 显示卡片列表，每张卡片有产品名、价格、emoji。空状态有引导文案。无法手动删除。和 AI 聊天后心愿单实时更新。
